@@ -1028,3 +1028,203 @@ footer {
     font-size: 13px;
     font-weight: 600;
 }
+
+/* ==========================================
+   DARK MODE
+=========================================== */
+
+body.dark-mode {
+
+    --background: #111214;
+
+    --card: #1b1d21;
+
+    --border: #303238;
+
+    --text: #f1f3f5;
+
+    --secondary: #a4a8b0;
+
+    --green: #4fc78b;
+
+    --green-background: #18372a;
+
+    --purple: #a687ed;
+
+    --purple-background: #2b2142;
+
+    --blue: #6875f5;
+
+    --blue-hover: #7b86ff;
+
+    --danger: #ef6b6b;
+
+    --danger-background: #3a2020;
+
+    --shadow:
+        0 8px 30px rgba(0, 0, 0, 0.25);
+
+}
+
+
+/* ==========================================
+   DARK MODE NAVBAR
+=========================================== */
+
+body.dark-mode .navbar {
+
+    background: #191b1f;
+
+}
+
+
+/* ==========================================
+   THEME BUTTON
+=========================================== */
+
+.theme-toggle {
+
+    width: 42px;
+
+    height: 42px;
+
+    border: 1px solid var(--border);
+
+    background: var(--card);
+
+    color: var(--text);
+
+    border-radius: 10px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    font-size: 21px;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s,
+        border-color 0.2s,
+        transform 0.2s;
+
+}
+
+
+.theme-toggle:hover {
+
+    background: #f1f2f4;
+
+}
+
+
+body.dark-mode .theme-toggle:hover {
+
+    background: #292c31;
+
+}
+
+
+.theme-toggle:active {
+
+    transform: scale(0.94);
+
+}
+
+
+/* ==========================================
+   DARK MODE ELEMENTS
+=========================================== */
+
+body.dark-mode .search-icon {
+
+    background: #242733;
+
+}
+
+
+body.dark-mode .search-box input {
+
+    background: #24262b;
+
+    border-color: #3a3d43;
+
+    color: var(--text);
+
+}
+
+
+body.dark-mode .search-box input::placeholder {
+
+    color: #777c85;
+
+}
+
+
+body.dark-mode .raw-button {
+
+    background: #24262b;
+
+    color: var(--text);
+
+}
+
+
+body.dark-mode .status {
+
+    border-color: #285c45;
+
+}
+
+
+body.dark-mode .error {
+
+    border-color: #663838;
+
+}
+
+
+body.dark-mode .information-label {
+
+    color: #b4b8c0;
+
+}
+
+
+body.dark-mode .avatar {
+
+    border-color: #f1f3f5;
+
+}
+
+
+body.dark-mode footer {
+
+    color: #8d929b;
+
+}
+
+
+/* ==========================================
+   DARK MODE ACCOUNT BADGES
+=========================================== */
+
+body.dark-mode .account-badge {
+
+    background: #5865f2;
+
+}
+
+
+/* ==========================================
+   DARK MODE RAW DATA
+=========================================== */
+
+body.dark-mode .raw-data {
+
+    background: #101113;
+
+}

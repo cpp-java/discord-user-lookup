@@ -653,3 +653,85 @@ rawToggle.addEventListener(
 
     }
 );
+
+// ==========================================
+// LIGHT / DARK MODE
+// ==========================================
+
+const themeToggle =
+    document.getElementById("themeToggle");
+
+const themeIcon =
+    document.getElementById("themeIcon");
+
+
+// ------------------------------------------
+// LOAD SAVED THEME
+// ------------------------------------------
+
+const savedTheme =
+    localStorage.getItem("theme");
+
+
+if (savedTheme === "dark") {
+
+    document.body.classList.add(
+        "dark-mode"
+    );
+
+    themeIcon.textContent = "☀";
+
+    themeToggle.setAttribute(
+        "aria-label",
+        "Switch to light mode"
+    );
+
+}
+
+
+// ------------------------------------------
+// THEME TOGGLE
+// ------------------------------------------
+
+themeToggle.addEventListener(
+    "click",
+    () => {
+
+        const darkMode =
+            document.body.classList.toggle(
+                "dark-mode"
+            );
+
+
+        if (darkMode) {
+
+            themeIcon.textContent = "☀";
+
+            themeToggle.setAttribute(
+                "aria-label",
+                "Switch to light mode"
+            );
+
+            localStorage.setItem(
+                "theme",
+                "dark"
+            );
+
+        } else {
+
+            themeIcon.textContent = "☾";
+
+            themeToggle.setAttribute(
+                "aria-label",
+                "Switch to dark mode"
+            );
+
+            localStorage.setItem(
+                "theme",
+                "light"
+            );
+
+        }
+
+    }
+);
