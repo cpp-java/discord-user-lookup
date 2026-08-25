@@ -1,4 +1,12 @@
 // ==========================================
+// CONFIGURATION
+// ==========================================
+
+const API_URL =
+    "https://YOUR-WORKER-NAME.YOUR-SUBDOMAIN.workers.dev";
+
+
+// ==========================================
 // ELEMENTS
 // ==========================================
 
@@ -48,9 +56,7 @@ async function lookupUser() {
     // --------------------------------------
 
     hide(status);
-
     hide(error);
-
     hide(profile);
 
 
@@ -77,7 +83,6 @@ async function lookupUser() {
     lookupButton.textContent =
         "Looking up...";
 
-
     show(status);
 
     statusTitle.textContent =
@@ -90,28 +95,63 @@ async function lookupUser() {
     try {
 
         // ----------------------------------
-        // Send request to our backend
+        // Send request to Cloudflare Worker
         // ----------------------------------
 
         const response =
-            await fetch("/api/lookup", {
+            await fetch(
+                `${API_URL}/api/lookup`,
+                {
+                    method: "POST",
 
-                method: "POST",
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
 
-                headers: {
-                    "Content-Type":
-                        "application/json"
-                },
-
-                body: JSON.stringify({
-                    userId: userId
-                })
-
-            });
+                    body: JSON.stringify({
+                        userId: userId
+                    })
+                }
+            );
 
 
-        const data =
-            await response.json();
+        // ----------------------------------
+        // Read response
+        // ----------------------------------
+
+        const contentType =
+            response.headers.get(
+                "content-type"
+            ) || "";
+
+
+        let data;
+
+
+        if (
+            contentType.includes(
+                "application/json"
+            )
+        ) {
+
+            data =
+                await response.json();
+
+        } else {
+
+            const text =
+                await response.text();
+
+            console.error(
+                "Unexpected server response:",
+                text
+            );
+
+            throw new Error(
+                "The lookup server returned an invalid response."
+            );
+        }
 
 
         // ----------------------------------
@@ -124,7 +164,6 @@ async function lookupUser() {
                 data.error ||
                 "Lookup failed."
             );
-
         }
 
 
@@ -145,16 +184,18 @@ async function lookupUser() {
         statusMessage.textContent =
             "Lookup complete.";
 
-
         show(status);
-
         show(profile);
 
 
     } catch (err) {
 
-        hide(status);
+        console.error(
+            "Lookup error:",
+            err
+        );
 
+        hide(status);
         hide(profile);
 
         showError(
@@ -164,7 +205,8 @@ async function lookupUser() {
 
     } finally {
 
-        lookupButton.disabled = false;
+        lookupButton.disabled =
+            false;
 
         lookupButton.textContent =
             "Lookup";
@@ -180,16 +222,16 @@ async function lookupUser() {
 
 function displayUser(user) {
 
-
     // --------------------------------------
-    // Name
+    // Display name
     // --------------------------------------
 
     document.getElementById(
         "displayName"
     ).textContent =
         user.globalName ||
-        user.username;
+        user.username ||
+        "Unknown User";
 
 
     // --------------------------------------
@@ -199,7 +241,9 @@ function displayUser(user) {
     document.getElementById(
         "username"
     ).textContent =
-        "@" + user.username;
+        user.username
+            ? "@" + user.username
+            : "@unknown";
 
 
     // --------------------------------------
@@ -213,26 +257,41 @@ function displayUser(user) {
 
 
     // --------------------------------------
-    // Creation date
+    // Account creation date
     // --------------------------------------
 
     const creationDate =
         new Date(user.createdAt);
 
 
-    document.getElementById(
-        "accountCreated"
-    ).textContent =
-        creationDate.toLocaleString(
-            "en-GB",
-            {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-                hour: "2-digit",
-                minute: "2-digit"
-            }
-        );
+    if (
+        !Number.isNaN(
+            creationDate.getTime()
+        )
+    ) {
+
+        document.getElementById(
+            "accountCreated"
+        ).textContent =
+            creationDate.toLocaleString(
+                "en-GB",
+                {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit"
+                }
+            );
+
+    } else {
+
+        document.getElementById(
+            "accountCreated"
+        ).textContent =
+            "Unknown";
+
+    }
 
 
     // --------------------------------------
@@ -240,10 +299,28 @@ function displayUser(user) {
     // --------------------------------------
 
     const avatar =
-        document.getElementById("avatar");
+        document.getElementById(
+            "avatar"
+        );
 
-    avatar.src =
-        user.avatarUrl;
+
+    if (user.avatarUrl) {
+
+        avatar.src =
+            user.avatarUrl;
+
+        avatar.alt =
+            `${user.username || "Discord"} avatar`;
+
+        show(avatar);
+
+    } else {
+
+        avatar.removeAttribute(
+            "src"
+        );
+
+    }
 
 
     // --------------------------------------
@@ -263,6 +340,29 @@ function displayUser(user) {
     } else {
 
         hide(botIndicator);
+
+    }
+
+
+    // --------------------------------------
+    // Account status
+    // --------------------------------------
+
+    const accountStatus =
+        document.getElementById(
+            "accountStatus"
+        );
+
+
+    if (user.bot) {
+
+        accountStatus.textContent =
+            "Bot";
+
+    } else {
+
+        accountStatus.textContent =
+            "Active";
 
     }
 
@@ -289,11 +389,37 @@ function displayUser(user) {
         avatarBadge.textContent =
             "No Custom Avatar";
 
+        show(avatarBadge);
+
     }
 
 
     // --------------------------------------
-    // Account Badges
+    // Banner badge
+    // --------------------------------------
+
+    const bannerBadge =
+        document.getElementById(
+            "bannerBadge"
+        );
+
+
+    if (
+        user.hasBanner &&
+        user.bannerUrl
+    ) {
+
+        show(bannerBadge);
+
+    } else {
+
+        hide(bannerBadge);
+
+    }
+
+
+    // --------------------------------------
+    // Account badges
     // --------------------------------------
 
     const badgesContainer =
@@ -310,34 +436,46 @@ function displayUser(user) {
     badgesList.innerHTML = "";
 
 
-    if (user.badges && user.badges.length > 0) {
+    if (
+        Array.isArray(user.badges) &&
+        user.badges.length > 0
+    ) {
 
-        user.badges.forEach((badge) => {
+        user.badges.forEach(
+            (badge) => {
 
-            const badgeElement =
-                document.createElement("div");
+                const badgeElement =
+                    document.createElement(
+                        "div"
+                    );
 
-            badgeElement.className =
-                "account-badge";
+                badgeElement.className =
+                    "account-badge";
 
-            badgeElement.textContent =
-                badge;
+                badgeElement.textContent =
+                    badge;
 
-            badgesList.appendChild(
-                badgeElement
-            );
+                badgesList.appendChild(
+                    badgeElement
+                );
 
-        });
+            }
+        );
 
-        show(badgesContainer);
+
+        show(
+            badgesContainer
+        );
 
     } else {
 
-        hide(badgesContainer);
+        hide(
+            badgesContainer
+        );
 
     }
 
-    
+
     // --------------------------------------
     // Banner
     // --------------------------------------
@@ -348,28 +486,35 @@ function displayUser(user) {
         );
 
     const banner =
-        document.getElementById("banner");
-
-    const bannerBadge =
         document.getElementById(
-            "bannerBadge"
+            "banner"
         );
 
 
-    if (user.hasBanner && user.bannerUrl) {
+    if (
+        user.hasBanner &&
+        user.bannerUrl
+    ) {
 
         banner.src =
             user.bannerUrl;
 
-        show(bannerSection);
+        banner.alt =
+            `${user.username || "Discord"} banner`;
 
-        show(bannerBadge);
+        show(
+            bannerSection
+        );
 
     } else {
 
-        hide(bannerSection);
+        hide(
+            bannerSection
+        );
 
-        hide(bannerBadge);
+        banner.removeAttribute(
+            "src"
+        );
 
     }
 
@@ -384,6 +529,16 @@ function displayUser(user) {
             null,
             4
         );
+
+
+    // --------------------------------------
+    // Reset raw data button
+    // --------------------------------------
+
+    hide(rawData);
+
+    rawToggle.innerHTML =
+        'Show API information <span>+</span>';
 
 }
 
@@ -408,6 +563,10 @@ function showError(message) {
 
 function show(element) {
 
+    if (!element) {
+        return;
+    }
+
     element.classList.remove(
         "hidden"
     );
@@ -420,6 +579,10 @@ function show(element) {
 // ==========================================
 
 function hide(element) {
+
+    if (!element) {
+        return;
+    }
 
     element.classList.add(
         "hidden"
@@ -446,7 +609,9 @@ userIdInput.addEventListener(
     "keydown",
     (event) => {
 
-        if (event.key === "Enter") {
+        if (
+            event.key === "Enter"
+        ) {
 
             lookupUser();
 
