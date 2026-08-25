@@ -3,40 +3,28 @@
 // CLOUDFLARE WORKER
 // ==========================================
 
+
 // ==========================================
 // DISCORD BADGES
 // ==========================================
 
 const DISCORD_BADGES = {
 
-    1:
-        "Discord Staff",
-    2:
-        "Discord Partner",
-    4:
-        "HypeSquad Events",
-    8:
-        "Bug Hunter Level 1",
-    64:
-        "HypeSquad Bravery",
-    128:
-        "HypeSquad Brilliance",
-    256:
-        "HypeSquad Balance",
-    512:
-        "Early Supporter",
-    16384:
-        "Bug Hunter Level 2",
-    65536:
-        "Verified Bot",
-    131072:
-        "Early Verified Bot Developer",
-    262144:
-        "Discord Certified Moderator",
-    4194304:
-        "Bot HTTP Interactions",
-    8388608:
-        "Active Developer"
+    1: "Discord Staff",
+    2: "Discord Partner",
+    4: "HypeSquad Events",
+    8: "Bug Hunter Level 1",
+    64: "HypeSquad Bravery",
+    128: "HypeSquad Brilliance",
+    256: "HypeSquad Balance",
+    512: "Early Supporter",
+    16384: "Bug Hunter Level 2",
+    65536: "Verified Bot",
+    131072: "Early Verified Bot Developer",
+    262144: "Discord Certified Moderator",
+    4194304: "Bot HTTP Interactions",
+    8388608: "Active Developer"
+
 };
 
 
@@ -50,41 +38,34 @@ function getBadgeNames(flags) {
         return [];
     }
 
-    return Object.entries(
-        DISCORD_BADGES
-    )
-        .filter(
-            ([value]) => {
+    return Object.entries(DISCORD_BADGES)
+        .filter(([value]) => {
+            return (flags & Number(value)) !== 0;
+        })
+        .map(([, name]) => name);
 
-                return (
-                    (flags & Number(value)) !== 0
-                );
-            }
-        )
-        .map(
-            ([, name]) => name
-        );
 }
 
+
 // ==========================================
-// DISCORD SNOWFLAKE
+// DISCORD SNOWFLAKE -> DATE
 // ==========================================
 
 function snowflakeToDate(id) {
 
-    const DISCORD_EPOCH = 
+    const DISCORD_EPOCH =
         1420070400000n;
 
     const timestamp =
-        (
-            BigInt(id) >> 22n
-        ) + 
+        (BigInt(id) >> 22n) +
         DISCORD_EPOCH;
 
-        return new Date(
-            Number(timestamp)
-        );
+    return new Date(
+        Number(timestamp)
+    );
+
 }
+
 
 // ==========================================
 // AVATAR URL
@@ -97,13 +78,14 @@ function getAvatarUrl(user) {
         const defaultAvatar =
             Number(
                 BigInt(user.id) % 5n
-        );
+            );
 
         return (
             `https://cdn.discordapp.com/` +
             `embed/avatars/` +
             `${defaultAvatar}.png`
         );
+
     }
 
     const extension =
@@ -111,7 +93,6 @@ function getAvatarUrl(user) {
             ? "gif"
             : "png";
 
-        
     return (
         `https://cdn.discordapp.com/` +
         `avatars/` +
@@ -119,7 +100,9 @@ function getAvatarUrl(user) {
         `${user.avatar}.` +
         `${extension}?size=512`
     );
+
 }
+
 
 // ==========================================
 // BANNER URL
@@ -143,7 +126,9 @@ function getBannerUrl(user) {
         `${user.banner}.` +
         `${extension}?size=1024`
     );
+
 }
+
 
 // ==========================================
 // CORS
@@ -152,6 +137,7 @@ function getBannerUrl(user) {
 function corsHeaders() {
 
     return {
+
         "Access-Control-Allow-Origin":
             "https://cpp-java.github.io",
 
@@ -163,8 +149,11 @@ function corsHeaders() {
 
         "Access-Control-Max-Age":
             "86400"
+
     };
+
 }
+
 
 // ==========================================
 // JSON RESPONSE
@@ -174,77 +163,74 @@ function jsonResponse(
     data,
     status = 200
 ) {
+
     return new Response(
         JSON.stringify(data),
         {
             status: status,
+
             headers: {
                 "Content-Type":
                     "application/json; charset=UTF-8",
+
                 ...corsHeaders()
             }
         }
     );
+
 }
 
+
 // ==========================================
-// MAIN WORKER FUNCTION
+// MAIN WORKER
 // ==========================================
 
 export default {
 
-    async fetch(
-        request,
-        env
-    ) {
+    async fetch(request, env) {
 
-        // ----------------------------------
-        // CORS preflight
-        // ----------------------------------
+        const url =
+            new URL(request.url);
+
+
+        // --------------------------------------
+        // DEBUG LOG
+        // --------------------------------------
+
+        console.log(
+            "Request:",
+            request.method,
+            url.pathname
+        );
+
+
+        // --------------------------------------
+        // CORS PREFLIGHT
+        // --------------------------------------
 
         if (
-            request.method === 
+            request.method ===
             "OPTIONS"
         ) {
+
             return new Response(
                 null,
                 {
                     status: 204,
-                    headers: 
+                    headers:
                         corsHeaders()
                 }
             );
+
         }
 
-        // ----------------------------------
-        // Only allow POST requests
-        // ----------------------------------
+
+        // --------------------------------------
+        // CHECK ENDPOINT
+        // --------------------------------------
 
         if (
-            request.method !== 
-            "POST"
-        ) {
-
-            return jsonResponse(
-                {
-                    error:
-                        "Method not allowed."
-                    },
-                    405
-            );
-    }
-
-    // ==========================================
-    // CHECK URL
-    // ==========================================
-
-    const url = 
-        new URL(
-            request.url
-        );
-
-        if (
-            url.pathname !== 
+            url.pathname !==
             "/api/lookup"
         ) {
 
@@ -255,11 +241,33 @@ export default {
                 },
                 404
             );
+
         }
 
-        // ==========================================
-        // CHECK TOKEN
-        // ==========================================
+
+        // --------------------------------------
+        // CHECK METHOD
+        // --------------------------------------
+
+        if (
+            request.method !==
+            "POST"
+        ) {
+
+            return jsonResponse(
+                {
+                    error:
+                        "Method not allowed."
+                },
+                405
+            );
+
+        }
+
+
+        // --------------------------------------
+        // CHECK DISCORD TOKEN
+        // --------------------------------------
 
         if (
             !env.DISCORD_BOT_TOKEN
@@ -276,17 +284,23 @@ export default {
                 },
                 500
             );
+
         }
 
-        // ----------------------------------
-        // Read request
-        // ----------------------------------
+
+        // --------------------------------------
+        // READ JSON BODY
+        // --------------------------------------
 
         let body;
 
         try {
-            body = await request.json();
+
+            body =
+                await request.json();
+
         } catch {
+
             return jsonResponse(
                 {
                     error:
@@ -294,55 +308,75 @@ export default {
                 },
                 400
             );
+
         }
+
+
+        // --------------------------------------
+        // GET USER ID
+        // --------------------------------------
 
         const userId =
             String(
                 body.userId || ""
             ).trim();
 
-            // ----------------------------------
-            // Validate user ID
-            // ----------------------------------
 
-            if (
-                !userId || 
-                !/^\d{17,20}$/.test(userId)
-            ) {
+        // --------------------------------------
+        // VALIDATE USER ID
+        // --------------------------------------
 
-                return jsonResponse(
-                    {
-                        error:
-                            "Please enter a valid Discord User ID."
-                    },
-                    400
-                );
-            }
+        if (
+            !/^\d{17,20}$/.test(userId)
+        ) {
 
-            // ----------------------------------
-            // Fetch user from Discord API
-            // ----------------------------------
+            return jsonResponse(
+                {
+                    error:
+                        "Please enter a valid Discord User ID."
+                },
+                400
+            );
 
-            try {
+        }
 
-                const discordResponse = await fetch(
+
+        // --------------------------------------
+        // CONTACT DISCORD
+        // --------------------------------------
+
+        try {
+
+            const discordResponse =
+                await fetch(
                     `https://discord.com/api/v10/users/${userId}`,
                     {
                         method: "GET",
+
                         headers: {
                             "Authorization":
                                 `Bot ${env.DISCORD_BOT_TOKEN}`,
+
                             "User-Agent":
                                 "DiscordUserLookup/1.0"
                         }
                     }
                 );
 
+
+            // ----------------------------------
+            // READ DISCORD RESPONSE
+            // ----------------------------------
+
             let discordData;
 
             try {
-                discordData = await discordResponse.json();
+
+                discordData =
+                    await discordResponse.json();
+
             } catch {
+
                 return jsonResponse(
                     {
                         error:
@@ -350,20 +384,29 @@ export default {
                     },
                     502
                 );
+
             }
 
+
             // ----------------------------------
-            // Discord API errors
+            // DISCORD ERRORS
             // ----------------------------------
 
-            if (!discordResponse.ok) {
+            if (
+                !discordResponse.ok
+            ) {
+
                 console.error(
                     "Discord API error:",
                     discordResponse.status,
                     discordData
                 );
 
-                if (discordResponse.status === 404) {
+
+                if (
+                    discordResponse.status ===
+                    404
+                ) {
 
                     return jsonResponse(
                         {
@@ -372,9 +415,14 @@ export default {
                         },
                         404
                     );
+
                 }
 
-                if (discordResponse.status === 401) {
+
+                if (
+                    discordResponse.status ===
+                    401
+                ) {
 
                     return jsonResponse(
                         {
@@ -383,9 +431,14 @@ export default {
                         },
                         500
                     );
+
                 }
 
-                if (discordResponse.status === 429) {
+
+                if (
+                    discordResponse.status ===
+                    429
+                ) {
 
                     return jsonResponse(
                         {
@@ -398,7 +451,6 @@ export default {
                 }
 
 
-
                 return jsonResponse(
                     {
                         error:
@@ -407,75 +459,106 @@ export default {
                     },
                     discordResponse.status
                 );
+
             }
 
+
             // ----------------------------------
-            // Convert Discord public flags
-            // into readable badge names.
+            // BADGES
             // ----------------------------------
+
             const badges =
                 getBadgeNames(
                     discordData.public_flags || 0
                 );
 
+
             // ----------------------------------
-            // Build response
+            // BUILD RESULT
             // ----------------------------------
 
             const result = {
 
-                id: 
+                id:
                     discordData.id,
 
-                username: 
+                username:
                     discordData.username,
 
                 globalName:
-                    discordData.global_name || null,
+                    discordData.global_name ||
+                    null,
 
                 avatar:
-                    discordData.avatar || null,
+                    discordData.avatar ||
+                    null,
 
                 avatarUrl:
-                    getAvatarUrl(discordData),
+                    getAvatarUrl(
+                        discordData
+                    ),
 
                 banner:
-                    discordData.banner || null,
+                    discordData.banner ||
+                    null,
 
                 bannerUrl:
-                    getBannerUrl(discordData),
+                    getBannerUrl(
+                        discordData
+                    ),
 
                 hasAvatar:
-                    Boolean(discordData.avatar),
+                    Boolean(
+                        discordData.avatar
+                    ),
 
                 hasBanner:
-                    Boolean(discordData.banner),
+                    Boolean(
+                        discordData.banner
+                    ),
 
                 bot:
-                    Boolean(discordData.bot),
+                    Boolean(
+                        discordData.bot
+                    ),
 
-                badges: badges,
+                badges:
+                    badges,
 
                 createdAt:
-                    snowflakeToDate(discordData.id).toISOString()
+                    snowflakeToDate(
+                        discordData.id
+                    ).toISOString()
 
             };
 
-            return jsonResponse(result);
+
+            // ----------------------------------
+            // RETURN RESULT
+            // ----------------------------------
+
+            return jsonResponse(
+                result
+            );
+
 
         } catch (error) {
+
             console.error(
-                "Error fetching Discord user:",
+                "Discord request error:",
                 error
             );
 
             return jsonResponse(
                 {
                     error:
-                        "An error occurred while fetching the Discord user."
+                        "An error occurred while contacting Discord."
                 },
                 500
             );
+
         }
+
     }
+
 };
