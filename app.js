@@ -3,7 +3,7 @@
 // ==========================================
 
 const API_URL =
-    "https://gloomysearch-api.adam-bouaziz1918.workers.dev/";
+    "https://gloomysearch-api.adam-bouaziz1918.workers.dev";
 
 
 // ==========================================
