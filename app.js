@@ -40,6 +40,12 @@ const rawToggle =
 const rawData =
     document.getElementById("rawData");
 
+const themeToggle =
+    document.getElementById("themeToggle");
+
+const themeIcon =
+    document.getElementById("themeIcon");
+
 
 // ==========================================
 // LOOKUP USER
@@ -50,19 +56,9 @@ async function lookupUser() {
     const userId =
         userIdInput.value.trim();
 
-
-    // --------------------------------------
-    // Reset previous results
-    // --------------------------------------
-
     hide(status);
     hide(error);
     hide(profile);
-
-
-    // --------------------------------------
-    // Validate ID
-    // --------------------------------------
 
     if (!/^\d{17,20}$/.test(userId)) {
 
@@ -72,11 +68,6 @@ async function lookupUser() {
 
         return;
     }
-
-
-    // --------------------------------------
-    // Loading state
-    // --------------------------------------
 
     lookupButton.disabled = true;
 
@@ -93,10 +84,6 @@ async function lookupUser() {
 
 
     try {
-
-        // ----------------------------------
-        // Send request to Cloudflare Worker
-        // ----------------------------------
 
         const response =
             await fetch(
@@ -115,10 +102,6 @@ async function lookupUser() {
                 }
             );
 
-
-        // ----------------------------------
-        // Read response
-        // ----------------------------------
 
         const contentType =
             response.headers.get(
@@ -154,10 +137,6 @@ async function lookupUser() {
         }
 
 
-        // ----------------------------------
-        // Backend error
-        // ----------------------------------
-
         if (!response.ok) {
 
             throw new Error(
@@ -167,16 +146,8 @@ async function lookupUser() {
         }
 
 
-        // ----------------------------------
-        // Display result
-        // ----------------------------------
-
         displayUser(data);
 
-
-        // ----------------------------------
-        // Success message
-        // ----------------------------------
 
         statusTitle.textContent =
             "Analysis Complete";
@@ -222,10 +193,6 @@ async function lookupUser() {
 
 function displayUser(user) {
 
-    // --------------------------------------
-    // Display name
-    // --------------------------------------
-
     document.getElementById(
         "displayName"
     ).textContent =
@@ -233,10 +200,6 @@ function displayUser(user) {
         user.username ||
         "Unknown User";
 
-
-    // --------------------------------------
-    // Username
-    // --------------------------------------
 
     document.getElementById(
         "username"
@@ -246,19 +209,11 @@ function displayUser(user) {
             : "@unknown";
 
 
-    // --------------------------------------
-    // User ID
-    // --------------------------------------
-
     document.getElementById(
         "userIdResult"
     ).textContent =
         user.id;
 
-
-    // --------------------------------------
-    // Account creation date
-    // --------------------------------------
 
     const creationDate =
         new Date(user.createdAt);
@@ -294,10 +249,6 @@ function displayUser(user) {
     }
 
 
-    // --------------------------------------
-    // Avatar
-    // --------------------------------------
-
     const avatar =
         document.getElementById(
             "avatar"
@@ -323,10 +274,6 @@ function displayUser(user) {
     }
 
 
-    // --------------------------------------
-    // Bot status
-    // --------------------------------------
-
     const botIndicator =
         document.getElementById(
             "botIndicator"
@@ -343,10 +290,6 @@ function displayUser(user) {
 
     }
 
-
-    // --------------------------------------
-    // Account status
-    // --------------------------------------
 
     const accountStatus =
         document.getElementById(
@@ -366,10 +309,6 @@ function displayUser(user) {
 
     }
 
-
-    // --------------------------------------
-    // Avatar badge
-    // --------------------------------------
 
     const avatarBadge =
         document.getElementById(
@@ -394,10 +333,6 @@ function displayUser(user) {
     }
 
 
-    // --------------------------------------
-    // Banner badge
-    // --------------------------------------
-
     const bannerBadge =
         document.getElementById(
             "bannerBadge"
@@ -417,10 +352,6 @@ function displayUser(user) {
 
     }
 
-
-    // --------------------------------------
-    // Account badges
-    // --------------------------------------
 
     const badgesContainer =
         document.getElementById(
@@ -462,7 +393,6 @@ function displayUser(user) {
             }
         );
 
-
         show(
             badgesContainer
         );
@@ -475,10 +405,6 @@ function displayUser(user) {
 
     }
 
-
-    // --------------------------------------
-    // Banner
-    // --------------------------------------
 
     const bannerSection =
         document.getElementById(
@@ -519,10 +445,6 @@ function displayUser(user) {
     }
 
 
-    // --------------------------------------
-    // Raw API data
-    // --------------------------------------
-
     rawData.textContent =
         JSON.stringify(
             user,
@@ -530,10 +452,6 @@ function displayUser(user) {
             4
         );
 
-
-    // --------------------------------------
-    // Reset raw data button
-    // --------------------------------------
 
     hide(rawData);
 
@@ -654,20 +572,65 @@ rawToggle.addEventListener(
     }
 );
 
+
 // ==========================================
 // LIGHT / DARK MODE
 // ==========================================
 
-const themeToggle =
-    document.getElementById("themeToggle");
+function setTheme(theme) {
 
-const themeIcon =
-    document.getElementById("themeIcon");
+    const isDark =
+        theme === "dark";
 
 
-// ------------------------------------------
+    document.body.classList.toggle(
+        "dark-mode",
+        isDark
+    );
+
+
+    if (isDark) {
+
+        themeIcon.textContent = "☀";
+
+        themeToggle.setAttribute(
+            "aria-label",
+            "Switch to light mode"
+        );
+
+        themeToggle.setAttribute(
+            "title",
+            "Switch to light mode"
+        );
+
+    } else {
+
+        themeIcon.textContent = "☾";
+
+        themeToggle.setAttribute(
+            "aria-label",
+            "Switch to dark mode"
+        );
+
+        themeToggle.setAttribute(
+            "title",
+            "Switch to dark mode"
+        );
+
+    }
+
+
+    localStorage.setItem(
+        "theme",
+        theme
+    );
+
+}
+
+
+// ==========================================
 // LOAD SAVED THEME
-// ------------------------------------------
+// ==========================================
 
 const savedTheme =
     localStorage.getItem("theme");
@@ -675,63 +638,38 @@ const savedTheme =
 
 if (savedTheme === "dark") {
 
-    document.body.classList.add(
-        "dark-mode"
-    );
+    setTheme("dark");
 
-    themeIcon.textContent = "☀";
+} else {
 
-    themeToggle.setAttribute(
-        "aria-label",
-        "Switch to light mode"
-    );
+    setTheme("light");
 
 }
 
 
-// ------------------------------------------
+// ==========================================
 // THEME TOGGLE
-// ------------------------------------------
+// ==========================================
 
-themeToggle.addEventListener(
-    "click",
-    () => {
+if (themeToggle) {
 
-        const darkMode =
-            document.body.classList.toggle(
-                "dark-mode"
-            );
+    themeToggle.addEventListener(
+        "click",
+        () => {
+
+            const isDark =
+                document.body.classList.contains(
+                    "dark-mode"
+                );
 
 
-        if (darkMode) {
-
-            themeIcon.textContent = "☀";
-
-            themeToggle.setAttribute(
-                "aria-label",
-                "Switch to light mode"
-            );
-
-            localStorage.setItem(
-                "theme",
-                "dark"
-            );
-
-        } else {
-
-            themeIcon.textContent = "☾";
-
-            themeToggle.setAttribute(
-                "aria-label",
-                "Switch to dark mode"
-            );
-
-            localStorage.setItem(
-                "theme",
-                "light"
+            setTheme(
+                isDark
+                    ? "light"
+                    : "dark"
             );
 
         }
+    );
 
-    }
-);
+}
