@@ -3,7 +3,7 @@
 // ==========================================
 
 const API_URL =
-    "https://cpp-java.github.io/discord-user-lookup/";
+    "https://gloomysearch-api.adam-bouaziz1918.workers.dev/";
 
 
 // ==========================================
