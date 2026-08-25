@@ -1,6 +1,12 @@
 # Discord User Lookup
 
-A simple web-based Discord User Lookup tool that allows you to search for a Discord user using their **User ID**.
+A web-based Discord User Lookup tool that allows you to search for a Discord user using their **User ID** and view publicly available information about their account.
+
+## Live Website
+
+The website is available here:
+
+https://cpp-java.github.io/discord-user-lookup/
 
 ## Features
 
@@ -8,15 +14,17 @@ A simple web-based Discord User Lookup tool that allows you to search for a Disc
 * Display the user's username
 * Display the user's display name
 * Display the user's avatar
-* Display available Discord badges
-* Display the user's account creation date
-* Simple and clean interface
-* Responsive design
+* Display the user's banner
+* Display available Discord account badges
+* Display the user's Discord User ID
+* Display the account creation date
+* View raw API information
+* Responsive interface
 
 ## Technologies Used
 
-* `HTML`
-* `CSS`
+* `HTML5`
+* `CSS3`
 * `JavaScript`
 * `Discord API`
 
@@ -27,16 +35,16 @@ discord-user-lookup/
 │
 ├── index.html
 ├── style.css
-├── script.js
+├── app.js
 └── README.md
 ```
 
 ## How to Use
 
-1. Open the website.
-2. Enter a Discord `User ID` into the lookup box.
+1. Visit the [live website](https://cpp-java.github.io/discord-user-lookup/).
+2. Enter a Discord `User ID`.
 3. Click the `Lookup` button.
-4. The user's available information will be displayed.
+4. The available information for the account will be displayed.
 
 ## Finding a Discord User ID
 
@@ -50,15 +58,15 @@ To find a Discord User ID:
 6. Select `Copy User ID`.
 7. Paste the ID into the lookup box.
 
-## Running the Project
+## Running Locally
 
-Clone the repository using:
+Clone the repository:
 
 ```bash
-git clone https://github.com/your-username/discord-user-lookup.git
+git clone https://github.com/cpp-java/discord-user-lookup.git
 ```
 
-Navigate to the project folder:
+Navigate into the project:
 
 ```bash
 cd discord-user-lookup
@@ -66,37 +74,37 @@ cd discord-user-lookup
 
 Then open `index.html` in your browser.
 
-Alternatively, you can use the `Live Server` extension in Visual Studio Code.
+You can also use the `Live Server` extension in Visual Studio Code.
+
+## GitHub Pages
+
+This project is hosted using **GitHub Pages**.
+
+The site is automatically updated when changes are pushed to the `main` branch.
+
+```text
+Repository:
+https://github.com/cpp-java/discord-user-lookup
+
+Live Website:
+https://cpp-java.github.io/discord-user-lookup/
+```
 
 ## API
 
-This project uses the Discord API to retrieve publicly available user information.
+This project uses the official Discord API to retrieve publicly available user information.
 
-> **Note:** The Discord API may require authentication depending on the information being requested.
-
-The project does not attempt to access private Discord account information.
+The website does not attempt to access private Discord account information.
 
 ## Limitations
 
-Not all Discord account information is publicly available through the API.
+Not all Discord account information is publicly available through the Discord API.
 
-Some information, including certain account details and badges, may not be available depending on the API endpoint and permissions being used.
+The information and badges displayed by the website depend on the data made available through the API.
 
 ## Git
 
-This project uses `Git` and `GitHub` to track development.
-
-Example commit messages:
-
-```text
-Initial project setup
-Add Discord user lookup
-Add user profile information
-Add Discord badges
-Improve lookup interface
-Fix API error handling
-Update README
-```
+The project uses `Git` and `GitHub` to track development.
 
 ## Disclaimer
 
