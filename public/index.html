@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="description"
+        content="Discord User Lookup"
+    >
+
+    <title>Discord User Lookup</title>
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+
+</head>
+
+
+<body>
+
+
+<!-- ==========================================
+     NAVIGATION
+=========================================== -->
+
+<header class="navbar">
+
+    <div class="nav-left">
+
+        <div class="logo">
+            NicheProwler
+        </div>
+
+    </div>
+
+
+    <div class="nav-right">
+
+        <button
+            class="nav-button"
+            aria-label="Menu"
+        >
+            ☰
+        </button>
+
+        <button
+            class="nav-button"
+            aria-label="Account"
+        >
+            ♙
+        </button>
+
+    </div>
+
+</header>
+
+
+
+<!-- ==========================================
+     MAIN
+=========================================== -->
+
+<main class="container">
+
+
+    <!-- ======================================
+         SEARCH SECTION
+    ======================================= -->
+
+    <section class="search-card">
+
+        <div class="search-icon">
+            🔎
+        </div>
+
+        <div class="search-content">
+
+            <h1>
+                Discord User Lookup
+            </h1>
+
+            <p>
+                Enter a Discord User ID to view
+                publicly available user information.
+            </p>
+
+
+            <div class="search-box">
+
+                <input
+                    id="userId"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    placeholder="Enter Discord User ID..."
+                    maxlength="20"
+                >
+
+
+                <button
+                    id="lookupButton"
+                    type="button"
+                >
+                    Lookup
+                </button>
+
+            </div>
+
+
+            <p class="hint">
+                Example:
+                <span>123456789012345678</span>
+            </p>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- ======================================
+         STATUS
+    ======================================= -->
+
+    <section
+        id="status"
+        class="status hidden"
+    >
+
+        <div class="status-icon">
+            ✓
+        </div>
+
+        <div>
+
+            <strong id="statusTitle">
+                Analysis Complete
+            </strong>
+
+            <p id="statusMessage">
+                Lookup complete.
+            </p>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- ======================================
+         ERROR
+    ======================================= -->
+
+    <section
+        id="error"
+        class="error hidden"
+    >
+
+        <div class="error-icon">
+            !
+        </div>
+
+        <div>
+
+            <strong>
+                Lookup Failed
+            </strong>
+
+            <p id="errorMessage"></p>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- ======================================
+         PROFILE
+    ====================================== -->
+
+    <section
+        id="profile"
+        class="profile-card hidden"
+    >
+
+
+        <!-- ==================================
+             PROFILE HEADING
+        =================================== -->
+
+        <div class="profile-heading">
+
+            <div class="heading-icon">
+                ♙
+            </div>
+
+            <h2>
+                Discord User
+                <br>
+                Information
+            </h2>
+
+        </div>
+
+
+
+        <!-- ==================================
+             USER HEADER
+        =================================== -->
+
+        <div class="user-header">
+
+
+            <!-- Avatar -->
+
+            <div class="avatar-wrapper">
+
+                <img
+                    id="avatar"
+                    class="avatar"
+                    alt="Discord avatar"
+                >
+
+                <div
+                    id="botIndicator"
+                    class="bot-indicator hidden"
+                >
+                    BOT
+                </div>
+
+            </div>
+
+
+
+            <!-- User Details -->
+
+            <div class="user-details">
+
+
+                <!-- Account Status -->
+
+                <div class="account-status">
+
+                    <span class="status-dot"></span>
+
+                    <span id="accountStatus">
+                        Active
+                    </span>
+
+                </div>
+
+
+
+                <!-- Display Name -->
+
+                <h3 id="displayName">
+                    Username
+                </h3>
+
+
+
+                <!-- Username -->
+
+                <p id="username">
+                    @username
+                </p>
+
+
+
+                <!-- ==================================
+                     AVATAR / BANNER BADGES
+                =================================== -->
+
+                <div class="badges">
+
+
+                    <span
+                        id="avatarBadge"
+                        class="badge badge-green"
+                    >
+                        ✓ Has Avatar
+                    </span>
+
+
+                    <span
+                        id="bannerBadge"
+                        class="badge badge-purple"
+                    >
+                        ▧ Has Banner
+                    </span>
+
+
+                </div>
+
+
+
+                <!-- ==================================
+                     ACCOUNT BADGES
+                =================================== -->
+
+                <div
+                    id="badgesContainer"
+                    class="account-badges hidden"
+                >
+
+                    <div class="section-title">
+                        Account Badges
+                    </div>
+
+
+                    <div id="badgesList"></div>
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ==================================
+             USER INFORMATION
+        =================================== -->
+
+        <div class="information-section">
+
+
+            <!-- User ID -->
+
+            <div class="information-row">
+
+                <div class="information-label">
+                    User ID
+                </div>
+
+                <div
+                    id="userIdResult"
+                    class="information-value selectable"
+                >
+                    -
+                </div>
+
+            </div>
+
+
+
+            <!-- Account Created -->
+
+            <div class="information-row">
+
+                <div class="information-label">
+                    Account Created
+                </div>
+
+                <div
+                    id="accountCreated"
+                    class="information-value"
+                >
+                    -
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- ==================================
+             BANNER
+        =================================== -->
+
+        <div
+            id="bannerSection"
+            class="banner-section hidden"
+        >
+
+            <div class="section-title">
+                Banner
+            </div>
+
+
+            <img
+                id="banner"
+                class="banner"
+                alt="Discord banner"
+            >
+
+        </div>
+
+
+
+        <!-- ==================================
+             RAW INFORMATION
+        =================================== -->
+
+        <div class="raw-section">
+
+
+            <button
+                id="rawToggle"
+                class="raw-button"
+                type="button"
+            >
+                Show API information
+                <span>+</span>
+            </button>
+
+
+            <pre
+                id="rawData"
+                class="raw-data hidden"
+            ></pre>
+
+
+        </div>
+
+
+    </section>
+
+
+</main>
+
+
+
+<!-- ==========================================
+     FOOTER
+=========================================== -->
+
+<footer>
+
+    <p>
+        Discord User Lookup
+    </p>
+
+    <p class="footer-small">
+        This website uses the official Discord API.
+    </p>
+
+</footer>
+
+
+
+<!-- ==========================================
+     JAVASCRIPT
+=========================================== -->
+
+<script src="app.js"></script>
+
+
+</body>
+
+</html>
